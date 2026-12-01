@@ -231,6 +231,23 @@ def test_api_passo_e_pagina(client, monkeypatch):
     assert client.get("/").status_code == 200 and "MiSpetta" in client.get("/").text
 
 
+def test_cambiare_l_ultima_risposta_alla_fine(client, monkeypatch):
+    """Alla fine del questionario "Cambia l'ultima risposta" rimanda la domanda, per le imprese come per le persone."""
+    monkeypatch.setenv("TROVA_BANDI_GIORNO", GIORNO)
+    impresa = {"regione": "Toscana", "comune": "Firenze", "tipologia": ["Impresa"], "dimensione": "Microimpresa",
+               "settore": ["Ristorazione"], "ateco_2025": "56.11.10", "ambito": []}
+    fine = client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa}).json()
+    assert fine["domanda"] is None
+    for campo in ("ambito", "ateco_2025", "comune", "regione"):
+        q = client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa, "modifica": campo}).json()["domanda"]
+        assert q and q["campo"] == campo
+    assert client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa, "modifica": "isee"}).status_code == 422
+    persona = next(p["profilo"] for p in d.profili_demo() if p["id"] == "mamma")
+    assert client.post("/api/passo", json={"ramo": "persone", "profilo": persona}).json()["domanda"] is None
+    q = client.post("/api/passo", json={"ramo": "persone", "profilo": persona, "modifica": "isee"}).json()["domanda"]
+    assert q and q["campo"] == "isee"
+
+
 def test_api_rifiuta_ramo_sconosciuto_e_tipi_sbagliati(client):
     assert client.post("/api/passo", json={"ramo": "enti", "profilo": {}}).status_code == 422
     assert client.post("/api/passo", json={"ramo": "persone", "profilo": {"isee": "tanto"}}).status_code == 422

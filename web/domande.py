@@ -903,10 +903,10 @@ def domanda_persone(chiave, usi, profilo):
 
 # --- Prossima domanda: imprese --------------------------------------------------------------------------------------
 
-def domanda_imprese(profilo, giorno):
+def domanda_imprese(profilo, giorno, campo=None):
+    """La prossima domanda per l'impresa, oppure, con `campo`, quella domanda di nuovo (per cambiare una risposta)."""
     regole, Q = ramo_imprese(giorno)
     risposte = {c: profilo[c] for c in DOMANDE if c in profilo}
-    campo = Q.prossima(risposte, Q.matrici([risposte]))
     # Le matrici storiche stimano i filtri piatti; la regola intera decide quali
     # fatti sono ancora utili, comprese alternative e più vincoli sullo stesso campo.
     usi = {}
@@ -917,10 +917,12 @@ def domanda_imprese(profilo, giorno):
             continue
         for c in {c for q in r["requisiti"] for c in da_chiedere(q, profilo)} & set(DOMANDE):
             usi[c] = usi.get(c, 0) + 1
-    if campo not in usi:
-        campo = max(usi, key=lambda c: (usi[c], -DOMANDE.index(c)), default=None)
-    if campo == "comune" and profilo.get("regione") is None:
-        campo = "regione"  # disambiguazione ISTAT, anche se non è un requisito del bando
+    if campo is None:
+        campo = Q.prossima(risposte, Q.matrici([risposte]))
+        if campo not in usi:
+            campo = max(usi, key=lambda c: (usi[c], -DOMANDE.index(c)), default=None)
+        if campo == "comune" and profilo.get("regione") is None:
+            campo = "regione"  # disambiguazione ISTAT, anche se non è un requisito del bando
     if campo is None:
         return None
     det, aperti, _, _ = Q.stato(Q.matrici([risposte]), risposte)
@@ -1552,6 +1554,10 @@ def _passo(ramo, profilo, giorno, estratte=False, modifica=None):
                  if stato_temporale(r, giorno) != "chiuso"]
         campo, usi = prossima_persone([e for e in esiti if stato_temporale(e.regola, giorno) != "futuro"], completo)
         domanda = domanda_persone(campo, usi, completo) if campo else None
+    if modifica and ramo == "imprese":  # "Cambia l'ultima risposta" anche per le imprese
+        if modifica not in DOMANDE:
+            raise ValueError("modifica: campo sconosciuto")
+        domanda = domanda_imprese(profilo, giorno, modifica)
     if modifica and ramo == "persone":
         if modifica not in domande() and modifica not in {"residenza", "domicilio"}:
             raise ValueError("modifica: campo sconosciuto")

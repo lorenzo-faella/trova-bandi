@@ -10,7 +10,7 @@ Progetto di Lorenzo Faella ed Edoardo Salvatore Russo per Software Engineering 2
 
 ## A che punto siamo
 
-*Aggiornato al 27/11/2026, ramo `demo`. Numeri con data di valutazione 22/11 (quella della presentazione), calcolati da `statistiche("2026-11-22")` in `web/domande.py`. Le scelte sono in `docs/decisioni.md` (111 decisioni).*
+*Aggiornato al 27/11/2026, ramo `demo`. Numeri con data di valutazione 22/11 (quella della presentazione), calcolati da `statistiche("2026-11-22")` in `web/domande.py`. Le scelte sono in `docs/decisioni.md` (112 decisioni).*
 
 | Il progetto promette | Oggi | Manca |
 |---|---|---|
@@ -82,7 +82,7 @@ fonti (robots.txt) → documenti e schede INPS → smistamento persone / imprese
 | Estrazione contro etichette scritte a mano | 69% (9 benefici di Lorenzo) | `docs/test-estrazione*.md`, `docs/accordo-etichette.md` |
 | Revisione a mano, senza LLM | persone: 26 giuste, 1 con errori piccoli, 2 sbagliate su 29; imprese: 14 giusti, 4 con errori piccoli, 2 sbagliati su 20 | `docs/da-rivedere-a-mano.md`, `docs/da-rivedere-a-mano-imprese.md` |
 | Domande del questionario, 4 persone di prova | 14-15 | `docs/simulazione-2026-11-22.md` |
-| Test automatici | 504 | `make test` |
+| Test automatici | 505 | `make test` |
 
 ## Limiti
 
