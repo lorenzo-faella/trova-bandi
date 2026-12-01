@@ -1359,7 +1359,8 @@ Alternative scartate: cancellare le regole (si perde la storia e non si torna in
 - **Repo per la consegna.** Tolti le bozze del report (il report finale è `docs/report.pdf`), gli appunti e i passaggi di consegne superati, le cartelle di prove del 21/11 e i loro script, `docs/da-fare.md`. Il materiale della consegna è in `docs/materiale/`.
 - **Scartato:** limitare anche gli enti regionali con una sede territoriale ("Regione Lombardia - Sede territoriale di Sondrio"): il nome non basta a dire che il bando è solo per quella provincia.
 
-**112. "Cambia l'ultima risposta" funziona anche per le imprese** (1/12, Lorenzo; tocca `web/domande.py`, `tests/test_web.py`)
+**112. "Cambia l'ultima risposta" e "Indietro" funzionano anche per le imprese** (1/12, Lorenzo; tocca `web/domande.py`, `web/static/js/app.js`, `tests/test_web.py`)
 - **Il problema, visto provando la presentazione.** Alla fine del questionario di un'impresa il pulsante "Cambia l'ultima risposta" non faceva niente. La pagina chiedeva di nuovo l'ultima domanda (`modifica`), ma il server la gestiva solo per le persone: per le imprese rimandava la pagina finale.
 - **La correzione.** `domanda_imprese` accetta il campo da riproporre e `_passo` lo usa anche nel ramo delle imprese; un campo che non è una domanda delle imprese è rifiutato, come per le persone.
+- **"Indietro" durante il questionario.** La pagina trasformava `regione` e `comune` nella pagina `residenza` delle persone anche per le imprese, e il server ora la rifiuta ("campo sconosciuto"): la trasformazione vale solo per le persone (`modificaCampo` in `web/static/js/app.js`). Provato "Indietro" su tutte e 7 le domande delle imprese.
 - **Test:** `test_cambiare_l_ultima_risposta_alla_fine` (imprese e persone); fallisce sul codice di prima. Provato anche nella pagina con Chrome: gelateria a Firenze, 7 domande, 10 compatibili e 7 possibili, poi "Cambia l'ultima risposta" torna alla domanda sulle aree.

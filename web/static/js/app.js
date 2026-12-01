@@ -276,7 +276,9 @@ function rispondi(scrivi) {
 }
 function modificaCampo(campo) {
   if (occupato) return;
-  modifica = ['residente_italia','regione','comune','sempre_in_italia','anni_residenza_continuativa_italia'].includes(campo)?'residenza'
+  // Per le persone residenza e domicilio sono pagine con più campi; per le imprese regione e comune sono domande a sé.
+  modifica = stato.ramo !== 'persone' ? campo
+    : ['residente_italia','regione','comune','sempre_in_italia','anni_residenza_continuativa_italia'].includes(campo)?'residenza'
     : ['domicilio_diverso','regione_domicilio','comune_domicilio'].includes(campo)?'domicilio':campo;
   avanza();
   $("domanda").scrollIntoView({behavior:'auto',block:'start'});
