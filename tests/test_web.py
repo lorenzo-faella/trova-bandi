@@ -242,6 +242,12 @@ def test_cambiare_l_ultima_risposta_alla_fine(client, monkeypatch):
         q = client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa, "modifica": campo}).json()["domanda"]
         assert q and q["campo"] == campo
     assert client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa, "modifica": "isee"}).status_code == 422
+    # la pagina vecchia, rimasta in cache, manda "residenza" per regione e comune
+    q = client.post("/api/passo", json={"ramo": "imprese", "profilo": impresa, "modifica": "residenza"}).json()["domanda"]
+    assert q["campo"] == "comune"
+    solo_regione = {"regione": "Toscana"}
+    q = client.post("/api/passo", json={"ramo": "imprese", "profilo": solo_regione, "modifica": "residenza"}).json()["domanda"]
+    assert q["campo"] == "regione"
     persona = next(p["profilo"] for p in d.profili_demo() if p["id"] == "mamma")
     assert client.post("/api/passo", json={"ramo": "persone", "profilo": persona}).json()["domanda"] is None
     q = client.post("/api/passo", json={"ramo": "persone", "profilo": persona, "modifica": "isee"}).json()["domanda"]

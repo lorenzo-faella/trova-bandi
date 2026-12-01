@@ -1555,6 +1555,10 @@ def _passo(ramo, profilo, giorno, estratte=False, modifica=None):
         campo, usi = prossima_persone([e for e in esiti if stato_temporale(e.regola, giorno) != "futuro"], completo)
         domanda = domanda_persone(campo, usi, completo) if campo else None
     if modifica and ramo == "imprese":  # "Cambia l'ultima risposta" anche per le imprese
+        if modifica == "residenza":
+            # Una pagina rimasta nella cache del browser (prima della decisione 112) chiede "residenza" per regione e
+            # comune: è il comune se è già stato risposto, altrimenti la regione (il comune si chiede dopo).
+            modifica = "comune" if profilo.get("comune") is not None else "regione"
         if modifica not in DOMANDE:
             raise ValueError("modifica: campo sconosciuto")
         domanda = domanda_imprese(profilo, giorno, modifica)
