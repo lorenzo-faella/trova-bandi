@@ -253,6 +253,13 @@ def test_api_rifiuta_ramo_sconosciuto_e_tipi_sbagliati(client):
     assert client.post("/api/passo", json={"ramo": "persone", "profilo": {"isee": "tanto"}}).status_code == 422
 
 
+def test_la_pagina_si_ricontrolla_sempre(client):
+    """Una correzione allo script della pagina deve arrivare subito, senza svuotare la cache del browser."""
+    for percorso in ("/", "/js/app.js", "/css/stile.css"):
+        r = client.get(percorso)
+        assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+
+
 def test_api_comuni(client):
     r = client.get("/api/comuni", params={"regione": "Valle d'Aosta/Vallée d'Aoste"})
     assert r.status_code == 200 and "Aosta" in r.json()

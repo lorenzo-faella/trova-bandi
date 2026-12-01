@@ -35,6 +35,16 @@ app = FastAPI(title="trova-bandi", description="Demo del motore di idoneità (pr
 app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
 
 
+@app.middleware("http")
+async def ricontrolla_la_pagina(request, call_next):
+    """Pagina, script e stili: il browser li ricontrolla a ogni apertura (con l'ETag costa poco). Senza, Chrome può
+    tenere per ore una versione vecchia di app.js anche dopo una correzione (decisione 112)."""
+    risposta = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        risposta.headers["Cache-Control"] = "no-cache"
+    return risposta
+
+
 def giorno():
     return os.environ.get("TROVA_BANDI_GIORNO") or dt.date.today().isoformat()
 
